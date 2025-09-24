@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Document</title>
+    <style>
+        /* Expense input modal styling */
+        body {
+  background-color:rgb(59, 167, 59); /* Example color: Alice Blue */
+}
+
+
+.expense-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 340px;
+  background:chocolate;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(60, 60, 60, 0.28);
+  padding: 24px 18px 18px 18px;
+  transform: translate(-50%, -50%);
+  z-index: 2000;
+}
+.expense-modal h3 {
+  margin-top: 0;
+  font-size: 1.22rem;
+  color: #222;
+}
+
+.input-row {
+  margin-bottom: 9px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-row label {
+  font-size: 0.95rem;
+  margin-bottom: 3px;
+  color: #333;
+}
+
+.input-row input,
+.input-row select,
+.input-row textarea {
+  padding: 8px 9px;
+  border: 1px solid #d2d2d2;
+  border-radius: 4px;
+  font-size: 1rem;
+  background:burlywood;
+}
+
+.input-row textarea {
+  min-height: 42px;
+}
+
+.modal-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.modal-btns button {
+  padding: 7px 16px;
+  border-radius: 4px;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.modal-btns .cancel-btn {
+  background: #eee;
+  color: #444;
+}
+
+.modal-btns .save-btn {
+  background:chartreuse;
+  color: #fff;
+}
+
+    </style>
+</head>
+
+<body>
+    <div class="expense-modal">
+  <h3>Record New Expense</h3>
+  <form>
+    <div class="input-row">
+      <label for="expense-description">Description</label>
+      <input type="text" id="expense-description" name="expense-description" placeholder="e.g. Web Design Project">
+    </div>
+    <div class="input-row">
+      <label for="expense-amount">Amount</label>
+      <input type="number" id="expense-amount" name="expense-amount" placeholder="$0.00">
+    </div>
+    <div class="input-row">
+      <label for="expense-category">Category</label>
+      <select id="expense-category" name="expense-category">
+        <option value="">Select a category</option>
+        <option value="office">Office</option>
+        <option value="travel">Travel</option>
+        <option value="food">Food</option>
+      </select>
+    </div>
+    <div class="input-row">
+      <label for="expense-date">Date</label>
+      <input type="date" id="expense-date" name="expense-date">
+    </div>
+    <div class="input-row">
+      <label for="expense-notes">Notes (Optional)</label>
+      <textarea id="expense-notes" name="expense-notes" placeholder="Add any additional details..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="cancel-btn">Cancel</button>
+      <button type="submit" class="save-btn">Save</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Income Input Form Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background:cornflowerblue;
+      margin: 0;
+    }
+    .dashboard {
+      padding: 30px 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    .open-income-modal {
+      padding: 10px 24px;
+      background:rgb(101, 206, 206);
+      color:#333;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 999;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(60, 60, 60, 0.24);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    /* Income input modal styling */
+    .income-modal {
+      background:rgb(234, 214, 137);
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(60, 60, 60, 0.28);
+      padding: 24px 18px 18px 18px;
+      width: 340px;
+      z-index: 1000;
+    }
+    .income-modal h3 {
+      margin-top: 0;
+      font-size: 1.22rem;
+      color: #222;
+    }
+    .input-row {
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+    }
+    .input-row label {
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+      color: #333;
+    }
+    .input-row input,
+    .input-row select,
+    .input-row textarea {
+      padding: 8px 9px;
+      border: 1px solid #d2d2d2;
+      border-radius: 4px;
+      font-size: 1rem;
+      background: #fafafd;
+    }
+    .input-row textarea {
+      min-height: 42px;
+    }
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .modal-btns button {
+      padding: 7px 16px;
+      border-radius: 4px;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .modal-btns .cancel-btn {
+      background: #eee;
+      color: #444;
+    }
+    .modal-btns .save-btn {
+      background: #3285f5;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <h2>Dashboard</h2>
+    <p>Income & Expenses summary here...</p>
+    <button class="open-income-modal">Add Income</button>
+  </div>
+  <div class="modal-backdrop" id="incomeModalBackdrop">
+    <div class="income-modal">
+      <h3>Record New Income</h3>
+      <form>
+        <div class="input-row">
+          <label for="income-description">Description</label>
+          <input type="text" id="income-description" name="income-description" placeholder="e.g. Web Design Project">
+        </div>
+        <div class="input-row">
+          <label for="income-amount">Amount</label>
+          <input type="number" id="income-amount" name="income-amount" placeholder="$0.00">
+        </div>
+        <div class="input-row">
+          <label for="income-category">Category</label>
+          <select id="income-category" name="income-category">
+            <option value="">Select a category</option>
+            <option value="salary">Salary</option>
+            <option value="business">Business</option>
+            <option value="freelance">Freelance</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <label for="income-date">Date</label>
+          <input type="date" id="income-date" name="income-date">
+        </div>
+        <div class="input-row">
+          <label for="income-notes">Notes (Optional)</label>
+          <textarea id="income-notes" name="income-notes" placeholder="Add any additional details..."></textarea>
+        </div>
+        <div class="modal-btns">
+          <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="save-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const openBtn = document.querySelector('.open-income-modal');
+    const modalBackdrop = document.getElementById('incomeModalBackdrop');
+    function openModal() {
+      modalBackdrop.classList.add('active');
+    }
+    function closeModal() {
+      modalBackdrop.classList.remove('active');
+    }
+    openBtn.addEventListener('click', openModal);
+    // Hide modal when clicking on backdrop
+    modalBackdrop.addEventListener('click', function(e) {
+      if (e.target === modalBackdrop) closeModal();
+    });
+  </script>
+</body>
+</html>

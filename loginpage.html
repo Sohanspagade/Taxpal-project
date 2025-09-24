@@ -1,0 +1,113 @@
+<!-- login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TaxPal Login</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>/* styles.css */
+body {
+  background-color: cornflowerblue ;
+  font-family: sans-serif;
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.container {
+  display: flex;
+  justify-content:center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+}
+.form {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  padding: 32px 28px 24px 28\px;
+  min-width: 340px;
+  max-width: 350px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.title {
+  margin-top: 0;
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 1.6rem;
+}
+.subtitle {
+  margin: 0 0 12px 0;
+  color: #737373;
+  font-size: 1rem;
+  text-align: center;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.97rem;
+  gap: 4px;
+}
+input {
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid #e1e1e1;
+  border-radius: 5px;
+  font-size: 1rem;
+}
+.btn {
+  background-color: cadetblue;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.action-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.link {
+  color:cadetblue;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.demo-account, .signup-link {
+  text-align: center;
+  font-size: 0.92rem;
+  color: #969696;
+  margin: 5px 0 0 0;
+}
+.signup-link .link {
+  color:cadetblue;
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <form class="form">
+      <h2 class="title">TaxPal</h2>
+      <p class="subtitle">Sign in to your account to continue</p>
+      <label>
+        Username
+        <input type="text" placeholder="Enter your username" required>
+      </label>
+      <label>
+        Password
+        <input type="password" placeholder="Enter your password" required>
+      </label>
+      <div class="action-row">
+        <a href="#" class="link">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn">Sign In</button>
+      <p class="demo-account">Demo account: demo / password</p>
+      <p class="signup-link">Don’t have an account? <a href="#" class="link">Sign up</a></p>
+    </form>
+  </div>
+</body>
+</html>
