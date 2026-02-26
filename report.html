@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxPal Final Financial Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #e9efff, #ffffff);
+      margin: 0;
+      color: #333;
+    }
+    header {
+      background: #0f6fec;
+      color: #fff;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    header h1 { font-size: 20px; font-weight: 600; margin: 0; }
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #0f6fec;
+    }
+    button {
+      background: #0f6fec;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #0c57c4;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #f4f6fb;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 TaxPal Final Financial Report</h1>
+    <span><strong>Admin</strong> | 2025</span>
+  </header>
+
+  <div class="container">
+    <div class="card" id="summary">
+      <h2>Account Summary</h2>
+      <div id="userData">Loading user info...</div>
+    </div>
+
+    <div class="card" id="income">
+      <h2>Income Records</h2>
+      <table id="incomeTable"></table>
+    </div>
+
+    <div class="card" id="expense">
+      <h2>Expense Records</h2>
+      <table id="expenseTable"></table>
+    </div>
+
+    <div class="card" id="budget">
+      <h2>Budget Summary</h2>
+      <table id="budgetTable"></table>
+    </div>
+
+    <div class="card" id="tax">
+      <h2>Tax Estimator</h2>
+      <div id="taxData">Loading tax estimation...</div>
+    </div>
+
+    <div class="card" id="final">
+      <h2>Final Report Summary</h2>
+      <div id="finalSummary"></div>
+      <button id="generatePDF">Generate & Download PDF Report</button>
+      <button id="downloadCSV">Download CSV File</button>
+
+    </div>
+  </div>
+
+  <script>
+    const { jsPDF } = window.jspdf;
+    const backend = "http://localhost:5000";
+
+    async function fetchAllData() {
+      // Fetch users
+      const usersRes = await fetch(`${backend}/api/all-users`);
+      const users = await usersRes.json();
+
+      // Fetch transactions
+      const txRes = await fetch(`${backend}/api/transactions`);
+      const transactions = await txRes.json();
+      const income = transactions.filter(t => t.type === "Income");
+      const expense = transactions.filter(t => t.type === "Expense");
+
+      // Fetch budgets
+      const budgetRes = await fetch(`${backend}/api/budget`);
+      const budgets = await budgetRes.json();
+
+      // Mock tax estimator (replace with your actual API if available)
+     const taxData = {
+  incomeTax: (income.reduce((a,b)=>a+b.amount,0) - expense.reduce((a,b)=>a+b.amount,0)) * 0.20,
+  rate: "20%",
+  comment: "Estimated federal tax based on standard rate."
+};
+
+      return { users, income, expense, budgets, taxData };
+    }
+
+    function renderTables(users, income, expense, budgets, taxData) {
+      document.getElementById("userData").innerHTML =
+        users.length ? `<p><strong>Name:</strong> ${users[0].name}</p>` : "No users found.";
+
+      const renderTable = (id, data, columns) => {
+        const table = document.getElementById(id);
+        if (!data.length) {
+          table.innerHTML = "<tr><td>No data available</td></tr>";
+          return;
+        }
+        const headers = `<tr>${columns.map(c => `<th>${c}</th>`).join("")}</tr>`;
+        const rows = data.map(item =>
+          `<tr>${columns.map(c => `<td>${item[c.toLowerCase()] ?? '-'}</td>`).join("")}</tr>`
+        ).join("");
+        table.innerHTML = headers + rows;
+      };
+
+      renderTable("incomeTable", income, ["Date", "Description", "Amount"]);
+      renderTable("expenseTable", expense, ["Date", "Description", "Amount"]);
+      renderTable("budgetTable", budgets, ["Name", "Category", "Amount"]);
+
+      document.getElementById("taxData").innerHTML = `
+        <p><strong>Estimated Tax:</strong> $${taxData.incomeTax.toFixed(2)}</p>
+        <p><strong>Rate:</strong> ${taxData.rate}</p>
+        <p>${taxData.comment}</p>
+      `;
+
+      const totalIncome = income.reduce((a,b)=>a+b.amount,0);
+      const totalExpense = expense.reduce((a,b)=>a+b.amount,0);
+      const net = totalIncome - totalExpense - taxData.incomeTax;
+
+      document.getElementById("finalSummary").innerHTML = `
+        <p><strong>Total Income:</strong> $${totalIncome.toFixed(2)}</p>
+        <p><strong>Total Expense:</strong> $${totalExpense.toFixed(2)}</p>
+        <p><strong>Estimated Tax:</strong> $${taxData.incomeTax.toFixed(2)}</p>
+        <hr>
+        <h3>Final Net Savings: $${net.toFixed(2)}</h3>
+      `;
+    }
+
+    document.getElementById("generatePDF").addEventListener("click", async () => {
+      const { users, income, expense, budgets, taxData } = await fetchAllData();
+      const totalIncome = income.reduce((a,b)=>a+b.amount,0);
+      const totalExpense = expense.reduce((a,b)=>a+b.amount,0);
+      const net = totalIncome - totalExpense - taxData.incomeTax;
+
+      const doc = new jsPDF();
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("TaxPal Final Financial Report", 14, 15);
+      doc.setFontSize(11);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 22);
+
+      // Account
+      doc.setFont("helvetica", "bold");
+      doc.text("Account Summary", 14, 32);
+      doc.setFont("helvetica", "normal");
+      doc.text(`User: ${users[0]?.name || "N/A"}`, 14, 38);
+
+      // Income
+      doc.text("Income Records", 14, 48);
+      doc.autoTable({
+        startY: 50,
+        head: [["Date", "Description", "Amount"]],
+        body: income.map(i => [i.date, i.description, "$" + i.amount.toFixed(2)]),
+      });
+
+      // Expense
+      let y = doc.lastAutoTable.finalY + 10;
+      doc.text("Expense Records", 14, y);
+      doc.autoTable({
+        startY: y + 2,
+        head: [["Date", "Description", "Amount"]],
+        body: expense.map(e => [e.date, e.description, "$" + e.amount.toFixed(2)]),
+      });
+
+      // Budget
+      y = doc.lastAutoTable.finalY + 10;
+      doc.text("Budget Summary", 14, y);
+      doc.autoTable({
+        startY: y + 2,
+        head: [["Name", "Category", "Amount"]],
+        body: budgets.map(b => [b.name, b.category, "$" + b.amount.toFixed(2)]),
+      });
+
+      // Tax Estimator
+      y = doc.lastAutoTable.finalY + 10;
+      doc.text("Tax Estimator", 14, y);
+      doc.text(`Estimated Tax: $${taxData.incomeTax.toFixed(2)} (${taxData.rate})`, 14, y + 6);
+      doc.text(taxData.comment, 14, y + 12);
+function convertToCSV(rows) {
+  return rows.map(r => r.join(",")).join("\n");
+}
+
+document.getElementById("downloadCSV").addEventListener("click", async () => {
+  const { users, income, expense, budgets, taxData } = await fetchAllData();
+
+  const totalIncome = income.reduce((a,b)=>a+b.amount,0);
+  const totalExpense = expense.reduce((a,b)=>a+b.amount,0);
+  const net = totalIncome - totalExpense - taxData.incomeTax;
+
+  let csvRows = [];
+
+  // SECTION 1: User Info
+  csvRows.push(["ACCOUNT SUMMARY"]);
+  csvRows.push(["Name", users[0]?.name || "N/A"]);
+  csvRows.push([" "]);
+
+  // SECTION 2: Income Records
+  csvRows.push(["INCOME RECORDS"]);
+  csvRows.push(["Date","Description","Amount"]);
+  income.forEach(i => csvRows.push([i.date, i.description, i.amount]));
+  csvRows.push([" "]);
+
+  // SECTION 3: Expense Records
+  csvRows.push(["EXPENSE RECORDS"]);
+  csvRows.push(["Date","Description","Amount"]);
+  expense.forEach(e => csvRows.push([e.date, e.description, e.amount]));
+  csvRows.push([" "]);
+
+  // SECTION 4: Budget Records
+  csvRows.push(["BUDGET SUMMARY"]);
+  csvRows.push(["Name","Category","Amount"]);
+  budgets.forEach(b => csvRows.push([b.name, b.category, b.amount]));
+  csvRows.push([" "]);
+
+  // SECTION 5: Tax Estimator
+  csvRows.push(["TAX ESTIMATOR"]);
+  csvRows.push(["Estimated Tax", taxData.incomeTax]);
+  csvRows.push(["Tax Rate", taxData.rate]);
+  csvRows.push(["Comments", taxData.comment]);
+  csvRows.push([" "]);
+
+  // SECTION 6: Final Summary
+  csvRows.push(["FINAL SUMMARY"]);
+  csvRows.push(["Total Income", totalIncome]);
+  csvRows.push(["Total Expense", totalExpense]);
+  csvRows.push(["Estimated Tax", taxData.incomeTax]);
+  csvRows.push(["Net Savings", net]);
+
+  const csvContent = convertToCSV(csvRows);
+
+  // Download file
+  const blob = new Blob([csvContent], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "TaxPal_Final_Report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+      // Final Summary
+      
+     y += 30;
+  doc.setFont("helvetica", "bold");
+  doc.text("Final Summary", 14, y);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Total Income: $${totalIncome.toFixed(2)}`, 14, y + 6);
+  doc.text(`Total Expense: $${totalExpense.toFixed(2)}`, 14, y + 12);
+  
+  doc.setFont("helvetica", "bold");
+  doc.text(`Final Net Savings: $${net.toFixed(2)}`, 14, y + 26);
+doc.text(`Tax Estimate: $${taxData.incomeTax.toFixed(2)}`, 14, y + 18);
+
+  doc.save("TaxPal_Final_Report.pdf");
+    });
+
+    (async () => {
+      const { users, income, expense, budgets, taxData } = await fetchAllData();
+      renderTables(users, income, expense, budgets, taxData);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tax Estimator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #9fa9c1;;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      display: flex;
+      gap: 40px;
+    }
+    .box {
+      background:rgb(160, 204, 85);
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      flex: 1;
+    }
+    a {
+      text-decoration: none;
+      color: #4f80ff;
+    }
+    h2 {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .subtle {
+      color:antiquewhite;
+      font-size: 15px;
+      margin-bottom: 22px;
+      display: block;
+    }
+    form {
+      display: grid;
+      gap: 18px;
+    }
+    label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 13px;
+      margin-top: 4px;
+      border: 1px solid #dadada;
+      border-radius: 6px;
+      background: #fafbfc;
+      font-size: 15px;
+      transition: border 0.2s;
+    }
+    input:focus, select:focus {
+      border: 1.5px solid #4f80ff;
+      outline: none;
+    }
+    .flex-row {
+      display: flex;
+      gap: 15px;
+    }
+    .flex-row > div {
+      flex: 1;
+    }
+    button {
+      margin-top: 6px;
+      background: #4f80ff;
+      color:antiquewhite;
+      padding: 10px 0;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #2c60d6;
+    }
+    .tax-card {
+  background-color: #1658b6;
+  color: antiquewhite;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.tax-card h3 {
+  margin-bottom: 10px;
+}
+
+    .tax-summary {
+      text-align: center;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color:antiquewhite;
+      gap: 10px;
+    }
+    .summary-amount {
+      font-size: 2rem;
+      color: #32ab4f;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .icon-calc {
+      font-size: 2.3rem;
+      color: #dedede;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box" style="flex:2">
+      <h2>Tax Estimator</h2>
+      <span class="subtle">Calculate your estimated tax obligations</span>
+      <form id="taxForm">
+        <div class="flex-row">
+          <div>
+            <label>Country/Region</label>
+            <select id="country">
+              <option>India</option>
+              <option>United States</option>
+              <option>South Africa</option>
+              <option>Japan</option>
+              <option>Russia</option>
+              <option>Germany</option>
+            </select>
+          </div>
+          <div>
+            <label>State/Province</label>
+            <select>
+              <option>Karnataka</option>
+              <option>California</option>
+              <option>Eastern Cape</option>
+              <option>Tokyo</option>
+              <option>Berlin</option>
+              <option>Moscow Oblast</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex-row">
+          <div>
+            <label>Filing Status</label>
+            <select>
+              <option>Single</option>
+              <option>Married Filing Jointly</option>
+              <option>Married Filing Separately</option>
+            </select>
+          </div>
+          <div>
+            <label>Quarter</label>
+            <select>
+              <option>Q1 (Jan-Mar 2025)</option>
+              <option selected>Q2 (Apr-Jun 2025)</option>
+              <option>Q3 (Jul-Sep 2025)</option>
+              <option>Q4 (Oct-Dec 2025)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Gross Income for Quarter</label>
+          <input id="income" type="number" min="0" placeholder="$0.00" required />
+        </div>
+        <div class="flex-row">
+          <div>
+            <label>Business Expenses</label>
+            <input id="expenses" type="number" min="0" placeholder="$0.00" />
+          </div>
+          <div>
+            <label>Retirement Contributions</label>
+            <input id="retirement" type="number" min="0" placeholder="$0.00" />
+          </div>
+        </div>
+        <div class="flex-row">
+          <div>
+            <label>Health Insurance Premiums</label>
+            <input id="health" type="number" min="0" placeholder="$0.00" />
+          </div>
+          <div>
+            <label>Home Office Deduction</label>
+            <input id="homeoffice" type="number" min="0" placeholder="$0.00" />
+          </div>
+        </div>
+        <button type="submit">Calculate Estimated Tax</button>
+        <div class="tax-card">
+  <h3>💰 Estimated Tax</h3>
+  <p id="calculatedTax">Loading...</p>
+</div>
+
+
+      </form>
+    </div>
+
+    <div class="box tax-summary" id="taxSummary">
+      <div class="icon-calc">🧮</div>
+      <div>Enter your income and deduction details to calculate your estimated quarterly tax.<br><a href="reminder.html">Go to Reminder</a></div>
+    </div>
+  </div>
+
+ <script>
+const taxForm = document.getElementById('taxForm');
+const taxSummary = document.getElementById('taxSummary');
+const countrySelect = document.getElementById('country');
+
+// Country-specific tax rates
+const taxRates = {
+  "India": 0.15,
+  "United States": 0.20,
+  "South Africa": 0.18,
+  "Japan": 0.22,
+  "Russia": 0.13,
+  "Germany": 0.25
+};
+
+// Country-specific currency symbols
+const currencySymbols = {
+  "India": "₹",
+  "United States": "$",
+  "South Africa": "R",
+  "Japan": "¥",
+  "Russia": "₽",
+  "Germany": "€"
+};
+
+// Format number according to country currency
+function formatCurrency(amount, country) {
+  const symbol = currencySymbols[country] || "$";
+  return symbol + amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calculateTax(income, deductions, country) {
+  const rate = taxRates[country] || 0.20;
+  const taxable = Math.max(0, income - deductions);
+  return taxable * rate;
+}
+
+taxForm.addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const country = countrySelect.value;
+  const income = parseFloat(document.getElementById('income').value) || 0;
+  const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+  const retirement = parseFloat(document.getElementById('retirement').value) || 0;
+  const health = parseFloat(document.getElementById('health').value) || 0;
+  const homeoffice = parseFloat(document.getElementById('homeoffice').value) || 0;
+
+  const totalDeductions = expenses + retirement + health + homeoffice;
+  const estimatedTax = calculateTax(income, totalDeductions, country);
+  const taxableIncome = Math.max(0, income - totalDeductions);
+
+  // Save data for reminder page
+  localStorage.setItem("estimatedTax", estimatedTax.toFixed(2));
+  localStorage.setItem("taxableIncome", taxableIncome.toFixed(2));
+  localStorage.setItem("country", country);
+
+  taxSummary.innerHTML = `
+    <div class="icon-calc">🧮</div>
+    <div>Estimated Quarterly Tax for ${country}</div>
+    <div class="summary-amount">${formatCurrency(estimatedTax, country)}</div>
+    <div style="font-size: 0.95rem; color:#6a6a6a; margin-top:6px">
+      Taxable income: ${formatCurrency(taxableIncome, country)}<br>
+      (Tax rate: ${(taxRates[country] * 100).toFixed(1)}%)
+    </div>
+    <div style="margin-top:10px;"><a href="reminder.html">➡ Go to Reminder Page</a></div>
+  `;
+
+  alert(`Your estimated quarterly tax for ${country} is ${formatCurrency(estimatedTax, country)}.\nRedirecting to Reminder Page...`);
+
+  setTimeout(() => {
+    window.location.href = "reminder.html";
+  }, 4000);
+});
+
+// Update tax card on load
+const taxValue = localStorage.getItem("estimatedTax");
+const savedCountry = localStorage.getItem("country");
+const taxElement = document.getElementById("calculatedTax");
+
+if (taxValue && savedCountry) {
+  taxElement.textContent = formatCurrency(parseFloat(taxValue), savedCountry);
+} else {
+  taxElement.textContent = "No tax data available.";
+}
+</script>
+
+</body>
+</html>

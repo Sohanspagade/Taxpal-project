@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxPal Dynamic Category Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #5d5cff;
+            --sidebar-color: #fff;
+            --text-dark: #333;
+            --text-light: #777;
+            --bg-light: #f5f5f5;
+            --border-light: #eee;
+            --button-blue: #4a90e2;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        a {
+            text-decoration: none;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-color);
+            padding: 30px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .logo {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .nav-menu ul {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 14px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        
+        .nav-menu li.active {
+            background-color: #f0f0f0;
+            color: var(--text-dark);
+            font-weight: bold;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 12px;
+        }
+
+        .nav-menu i {
+            margin-right: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        .user-info strong {
+            display: block;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        .user-info small {
+            color: var(--text-light);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .user-info a {
+            color: var(--text-light);
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            gap: 30px;
+        }
+
+        .settings-nav {
+            width: 220px;
+            background-color: var(--sidebar-color);
+            border-radius: 8px;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            min-height: 500px;
+        }
+
+        .settings-nav h3 {
+            font-size: 18px;
+            padding: 0 20px 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .settings-nav small {
+            display: block;
+            color: var(--text-light);
+            padding: 0 20px;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+
+        .settings-menu ul {
+            list-style: none;
+        }
+
+        .settings-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: var(--text-dark);
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+
+        .settings-menu li.active {
+            background-color: var(--bg-light);
+            font-weight: bold;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .settings-menu i {
+            margin-right: 10px;
+            width: 15px;
+        }
+        
+        .category-content {
+            flex: 1;
+            background-color: var(--sidebar-color);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .category-content h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .category-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .category-tabs button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.2s;
+            position: relative;
+            margin-bottom: -2px; 
+        }
+
+        .category-tabs button.active {
+            color: var(--primary-color);
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .category-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 14px;
+        }
+
+        .category-item:last-of-type {
+            border-bottom: none;
+        }
+        
+        .category-name {
+            display: flex;
+            align-items: center;
+        }
+        
+        .color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-actions button {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 14px;
+            padding: 5px;
+            transition: color 0.2s;
+        }
+        
+        .category-actions button:hover {
+            color: var(--text-dark);
+        }
+        
+        #add-category-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--button-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.2s;
+        }
+
+        #add-category-btn:hover {
+            background-color: #3f7ac4;
+        }
+
+        #add-category-btn i {
+            margin-right: 8px;
+        }
+
+        /* Input for Editing */
+        .category-name input {
+            border: 1px solid var(--border-light);
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            
+                
+
+            <div class="user-profile">
+                <div class="avatar">SP</div>
+                <div class="user-info">
+                    <strong>Sohan s pagade</strong>
+                    <small>sohanspagade@gmail.com</small>
+                    
+                </div>
+            
+        </aside>
+
+        <main class="main-content">
+            <div class="settings-nav">
+                <h3>Settings</h3>
+                <small>Manage your account settings and preferences</small>
+                
+                <ul class="settings-menu">
+                    <li><i class="fas fa-user-circle"></i> <a href="profile.html">Profile</a></li>
+                    <li class="active"><i class="fas fa-tags"></i> Categories</li>
+                    <li><i class="fas fa-bell"></i> Notifications</li>
+                    <li><i class="fas fa-lock"></i> Security</li>
+                </ul>
+            </div>
+
+            <div class="category-content">
+                <h2>Category Management</h2>
+                
+                <div class="category-tabs">
+                    <button class="active" id="expense-tab">Expense Categories</button>
+                    <button id="income-tab"><a href="incomecategory.html">Income Categories</a></button>
+                </div>
+
+                <ul id="category-list" class="category-list">
+                    </ul>
+
+                <button id="add-category-btn"><i class="fas fa-plus"></i> Add New Category</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- GLOBAL STATE ARRAY (In a real app, this would be fetched from a database) ---
+            let expenseCategories = [
+                { id: 1, name: 'Business Expenses', color: '#dc3545' }, 
+                { id: 2, name: 'Office Rent', color: '#007bff' },      
+                { id: 3, name: 'Software Subscriptions', color: '#28a745' }, 
+                { id: 4, name: 'Professional Development', color: '#ffc107' }, 
+                { id: 5, name: 'Marketing', color: '#fd7e14' },        
+                { id: 6, name: 'Travel', color: '#6f42c1' },           
+                { id: 7, name: 'Meals & Entertainment', color: '#e83e8c' }, 
+                { id: 8, name: 'Utilities', color: '#20c997' }          
+            ];
+            
+            const categoryList = document.getElementById('category-list');
+            const addCategoryBtn = document.getElementById('add-category-btn');
+            let nextId = 9; // Counter for new categories
+
+            // --- CORE RENDER FUNCTION ---
+            const renderCategories = () => {
+                categoryList.innerHTML = ''; // Clear existing list
+                
+                expenseCategories.forEach(category => {
+                    const listItem = document.createElement('li');
+                    listItem.className = 'category-item';
+                    listItem.dataset.id = category.id; // Store ID for actions
+
+                    // Category Name and Dot (Default view)
+                    const nameContainer = document.createElement('div');
+                    nameContainer.className = 'category-name';
+                    
+                    const colorDot = document.createElement('span');
+                    colorDot.className = 'color-dot';
+                    colorDot.style.backgroundColor = category.color;
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = category.name;
+                    nameSpan.dataset.role = 'name-display';
+
+                    nameContainer.appendChild(colorDot);
+                    nameContainer.appendChild(nameSpan);
+
+                    // Actions (Pencil for edit, X for delete)
+                    const actionsContainer = document.createElement('div');
+                    actionsContainer.className = 'category-actions';
+
+                    const editButton = document.createElement('button');
+                    editButton.innerHTML = '<i class="fas fa-pencil-alt" data-action="edit"></i>';
+                    
+                    const deleteButton = document.createElement('button');
+                    deleteButton.innerHTML = '<i class="fas fa-times" data-action="delete"></i>';
+
+                    actionsContainer.appendChild(editButton);
+                    actionsContainer.appendChild(deleteButton);
+
+                    listItem.appendChild(nameContainer);
+                    listItem.appendChild(actionsContainer);
+                    
+                    categoryList.appendChild(listItem);
+                });
+            };
+
+            // --- ACTION HANDLERS ---
+            
+            const handleAddCategory = () => {
+                const newName = prompt("Enter the name for the new Expense Category:");
+                if (newName) {
+                    // Simple random color for demonstration
+                    const newColor = '#' + Math.floor(Math.random()*16777215).toString(16); 
+                    
+                    expenseCategories.push({
+                        id: nextId++,
+                        name: newName,
+                        color: newColor
+                    });
+                    renderCategories();
+                }
+            };
+
+            const handleDeleteCategory = (id) => {
+                if (confirm("Are you sure you want to delete this category?")) {
+                    expenseCategories = expenseCategories.filter(cat => cat.id !== id);
+                    renderCategories();
+                }
+            };
+
+            const handleEditCategory = (id) => {
+                const category = expenseCategories.find(cat => cat.id === id);
+                if (!category) return;
+                
+                const listItem = document.querySelector(`[data-id="${id}"]`);
+                const nameDisplay = listItem.querySelector('[data-role="name-display"]');
+
+                const newName = prompt(`Editing "${category.name}". Enter new name:`, category.name);
+
+                if (newName && newName !== category.name) {
+                    category.name = newName;
+                    nameDisplay.textContent = newName; // Update display immediately
+                    
+                    // In a real app, you would send this change to the database here.
+                    
+                    // Re-render the list to refresh all data attributes (optional, but clean)
+                    renderCategories();
+                }
+            };
+
+            // --- EVENT DELEGATION (Makes all actions work) ---
+            
+            categoryList.addEventListener('click', (e) => {
+                // Find the closest button or icon that has the action attribute
+                const targetIcon = e.target.closest('[data-action]');
+                if (!targetIcon) return;
+
+                const action = targetIcon.dataset.action;
+                // Get the ID from the list item element
+                const listItem = targetIcon.closest('.category-item');
+                const id = parseInt(listItem.dataset.id);
+
+                if (action === 'delete') {
+                    handleDeleteCategory(id);
+                } else if (action === 'edit') {
+                    handleEditCategory(id);
+                }
+            });
+
+            addCategoryBtn.addEventListener('click', handleAddCategory);
+
+            // Initial execution
+            renderCategories();
+        });
+    </script>
+</body>
+</html>

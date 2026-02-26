@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <title>TaxPal Login</title>
-  <link rel="stylesheet" href="styles.css">
+  
   <style>/* styles.css */
 body {
-  background-color: cornflowerblue ;
+  background-color: #9fa9c1;
   font-family: sans-serif;
   height: 100vh;
   margin: 0;
@@ -15,15 +15,19 @@ body {
   align-items: center;
   justify-content: center;
 }
+a{
+  text-decoration: none;
+}
 .container {
   display: flex;
   justify-content:center;
   align-items: center;
-  width: 100vw;
+  width: 200vw;
   height: 100vh;
 }
 .form {
-  background: #fff;
+  background:rgb(160, 204, 85);
+  color:antiquewhite;
   border-radius: 12px;
   box-shadow: 0 2px 20px rgba(0,0,0,0.06);
   padding: 32px 28px 24px 28\px;
@@ -42,7 +46,7 @@ body {
 }
 .subtitle {
   margin: 0 0 12px 0;
-  color: #737373;
+  color:black;
   font-size: 1rem;
   text-align: center;
 }
@@ -90,24 +94,71 @@ input {
 </head>
 <body>
   <div class="container">
-    <form class="form">
-      <h2 class="title">TaxPal</h2>
-      <p class="subtitle">Sign in to your account to continue</p>
-      <label>
-        Username
-        <input type="text" placeholder="Enter your username" required>
-      </label>
-      <label>
-        Password
-        <input type="password" placeholder="Enter your password" required>
-      </label>
-      <div class="action-row">
-        <a href="#" class="link">Forgot password?</a>
-      </div>
-      <button type="submit" class="btn">Sign In</button>
-      <p class="demo-account">Demo account: demo / password</p>
-      <p class="signup-link">Don’t have an account? <a href="#" class="link">Sign up</a></p>
-    </form>
-  </div>
+  <form class="form" id="loginForm">
+    <h2 class="title">TaxPal</h2>
+    <p class="subtitle">Sign in to your account to continue</p>
+
+    <label>
+      Username
+      <input type="text" id="name" placeholder="Enter your username" required>
+    </label>
+
+    <label>
+      Password
+      <input type="password" id="password" placeholder="Enter your password" required>
+    </label>
+
+    <div class="action-row">
+      <a href="#" class="link">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="btn">Sign In  <a href="dashbord.html" class="signin-link"></a></button>
+
+    <p class="demo-account">Demo account: demo / password</p>
+    <p class="signup-link">Don’t have an account? <a href="dashbord.html" class="signin-link">Sign up</a></p>
+  </form>
+</div>
 </body>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const loginForm = document.getElementById('loginForm');
+  const nameInput = document.getElementById('name');
+  const passwordInput = document.getElementById('password');
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = nameInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (!name || !password) {
+      alert("⚠️ Please enter both username and password.");
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:5000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, password })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert(`✅ ${data.message} Welcome, ${data.user}!`);
+        window.location.href = 'signuppage.html'; // redirect after success
+      } else {
+        alert(`❌ ${data.message}`);
+      }
+
+    } catch (error) {
+      console.error("⚠️ Server connection error:", error);
+      alert("⚠️ Unable to connect to server.");
+    }
+  });
+});
+</script>
+
+
 </html>

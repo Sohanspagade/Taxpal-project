@@ -120,4 +120,53 @@
   </form>
 </div>
 </body>
+<script>
+ const expenseForm = document.querySelector('.expense-modal form');
+const cancelBtn = document.querySelector('.cancel-btn');
+
+// --- Form submission ---
+expenseForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const description = document.getElementById('expense-description').value.trim();
+  const amount = parseFloat(document.getElementById('expense-amount').value);
+  const category = document.getElementById('expense-category').value.trim();
+  const date = document.getElementById('expense-date').value;
+  const notes = document.getElementById('expense-notes').value.trim();
+
+  console.log("📤 Expense form data:", { description, amount, category, date, notes });
+
+  if (!description || isNaN(amount) || amount <= 0) {
+    alert('⚠️ Description and amount required');
+    return;
+  }
+
+  try {
+    const res = await fetch('http://localhost:5000/api/expense', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description, amount, category, date, notes }),
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      alert('✅ Expense added successfully!');
+      expenseForm.reset();
+    } else {
+      alert('❌ ' + (data.message || 'Error adding expense.'));
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('❌ Failed to connect to backend.');
+  }
+});
+
+// --- Cancel button ---
+cancelBtn.addEventListener('click', () => {
+  expenseForm.reset();
+  document.querySelector('.expense-modal').style.display = 'none';
+});
+
+
+</script>
 </html>

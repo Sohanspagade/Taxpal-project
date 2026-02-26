@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <title>TaxPal Sign Up</title>
-  <link rel="stylesheet" href="styles.css">
+  
   <style>
     /* styles.css */
 body {
-  background-color: cornflowerblue;
+  background-color: #9fa9c1;
   font-family: sans-serif;
   height: 100vh;
   margin: 0;
@@ -24,7 +24,8 @@ body {
   height: 100vh;
 }
 .form {
-  background: #fff;
+  background:rgb(160, 204, 85);
+  color: antiquewhite;
   border-radius: 8px;
   box-shadow: 0 2px 20px rgba(0,0,0,0.06);
   padding: 32px 28px 24px 28px;
@@ -43,7 +44,7 @@ body {
 }
 .subtitle {
   margin: 0 0 12px 0;
-  color: #737373;
+  color:black;
   font-size: 1rem;
   text-align: center;
 }
@@ -92,36 +93,88 @@ input {
 </head>
 <body>
   <div class="container">
-    <form class="form">
-      <h2 class="title">Create an Account</h2>
-      <p class="subtitle">Enter your information to create your TaxPal account.</p>
-      <label>
-        Username
-        <input type="text" placeholder="Choose a username" required>
-      </label>
-      <label>
-        Password
-        <input type="password" placeholder="Choose a password" required>
-      </label>
-      <label>
-        Full Name
-        <input type="text" placeholder="Enter your full name" required>
-      </label>
-      <label>
-        Email
-        <input type="email" placeholder="Enter your email address" required>
-      </label>
-      <label>
-        Country
-        <input type="text" placeholder="Select your country" required>
-      </label>
-      <label>
-        Income Bracket (Optional)
-        <input type="text" placeholder="Select your income bracket">
-      </label>
-      <button type="submit" class="btn">Create Account</button>
-      <p class="signup-link">Already have an account? <a href="#" class="link">Sign in</a></p>
-    </form>
+   <form class="form" id="signupForm">
+  <h2 class="title">Create an Account</h2>
+  <p class="subtitle">Enter your information to create your TaxPal account.</p>
+
+  <label>
+    Username
+    <input id="signupName" type="text" placeholder="Choose a username" required>
+  </label>
+  <label>
+    Password
+    <input id="signupPassword" type="password" placeholder="Choose a password" required>
+  </label>
+  <label>
+    Full Name
+    <input id="fullName" type="text" placeholder="Enter your full name" required>
+  </label>
+  <label>
+    Email
+    <input id="email" type="email" placeholder="Enter your email address" required>
+  </label>
+  <label>
+    Country
+    <input id="country" type="text" placeholder="Select your country" required>
+  </label>
+  <label>
+    Income Bracket (Optional)
+    <input id="incomeBracket" type="text" placeholder="Select your income bracket">
+  </label>
+
+  <button type="submit" class="btn">Create Account <a href="loginpage.html" class="link"></a></button>
+  <p class="signup-link">Already have an account? <a href="loginpage.html" class="link">Sign in</a></p>
+</form>
+
   </div>
 </body>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const signupForm = document.getElementById('signupForm');
+
+  signupForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    // Collect inputs
+    const name = document.getElementById('signupName').value.trim();
+    const password = document.getElementById('signupPassword').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const country = document.getElementById('country').value.trim();
+    const incomeBracket = document.getElementById('incomeBracket').value.trim();
+
+    if (!name || !password) {
+      alert("⚠️ Please enter both username and password.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:5000/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          country,
+          income_bracket: incomeBracket
+        }),
+      });
+
+      const data = await response.json();
+      console.log("🛰️ Server response:", data);
+
+      if (response.ok) {
+        alert(`✅ Success! Account created for user: ${name}`);
+        window.location.href = "dashbord.html";
+      } else {
+        alert("❌ Signup failed: " + (data.message || "Unknown error"));
+      }
+    } catch (error) {
+      console.error("❌ Connection error:", error);
+      alert("Error connecting to the backend server.");
+    }
+  });
+});
+</script>
+
 </html>

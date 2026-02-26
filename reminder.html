@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tax Calendar</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f6f8fb;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+      margin: 0;
+    }
+
+    .calendar-container {
+      width: 650px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 25px 30px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    /* Tax summary box (top section) */
+    .summary-box {
+      background-color: #e7f1ff;
+      border: 1px solid #c5dcff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 25px;
+    }
+
+    .summary-box h3 {
+      margin: 0 0 8px 0;
+      color: #1a73e8;
+      font-size: 18px;
+    }
+
+    .summary-box p {
+      margin: 0;
+      font-size: 15px;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .month-section {
+      margin-bottom: 30px;
+    }
+
+    .month-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0078d7;
+      margin-bottom: 15px;
+    }
+
+    .tax-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      margin-bottom: 12px;
+    }
+
+    .tax-details {
+      flex: 1;
+    }
+
+    .tax-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .tax-date {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: lowercase;
+      font-weight: 600;
+    }
+
+    .reminder {
+      background-color: #e7f1ff;
+      color: #1a73e8;
+    }
+
+    .payment {
+      background-color: #fff6e5;
+      color: #d09200;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #1a73e8;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="calendar-container">
+    <h2>Tax Calendar</h2>
+
+    <!-- Tax summary -->
+    <div id="taxSummaryBox"></div>
+
+    <!-- Dynamic quarters will be inserted here -->
+    <div id="calendarContainer"></div>
+
+    <a href="taxextemitear.html" class="back-btn">⬅ Back to Tax Estimator</a>
+  </div>
+
+  <script>
+    // Get tax data from localStorage
+    const estimatedTax = localStorage.getItem("estimatedTax");
+    const taxableIncome = localStorage.getItem("taxableIncome");
+    const country = localStorage.getItem("country");
+
+    const summaryBox = document.getElementById("taxSummaryBox");
+    const calendarContainer = document.getElementById("calendarContainer");
+
+    if (estimatedTax && taxableIncome && country) {
+      // ✅ Display summary box
+      summaryBox.innerHTML = `
+        <div class="summary-box">
+          <h3>📊 Tax Summary for ${country}</h3>
+          <p>
+            <strong>Taxable Income:</strong> $${taxableIncome}<br>
+            <strong>Estimated Quarterly Tax:</strong> $${estimatedTax}<br>
+            <small style="color:#666;">Based on your latest calculation.</small>
+          </p>
+        </div>
+      `;
+    } else {
+      alert("⚠ No tax data found! Please calculate your tax first.");
+      window.location.href = "taxextemitear.html";
+    }
+
+    // ✅ Auto-generate next 4 quarter reminders
+    const now = new Date();
+    const year = now.getFullYear();
+
+    const quarters = [
+      { name: "Q1", month: 3, due: "Mar 15" },
+      { name: "Q2", month: 6, due: "Jun 15" },
+      { name: "Q3", month: 9, due: "Sep 15" },
+      { name: "Q4", month: 12, due: "Dec 15" }
+    ];
+
+    // Create sections dynamically
+    quarters.forEach((q, i) => {
+      const monthDate = new Date(year, q.month - 1);
+      const monthName = monthDate.toLocaleString('default', { month: 'long' });
+
+      const section = document.createElement('div');
+      section.classList.add('month-section');
+
+      section.innerHTML = `
+        <div class="month-title">${monthName} ${year}</div>
+
+        <div class="tax-item">
+          <div class="tax-details">
+            <div class="tax-title">Reminder: ${q.name} Estimated Tax Payment</div>
+            <div class="tax-date">${monthName.slice(0, 3)} 1, ${year}<br>Reminder for upcoming ${q.name} payment due on ${q.due}, ${year}</div>
+          </div>
+          <span class="badge reminder">reminder</span>
+        </div>
+
+        <div class="tax-item">
+          <div class="tax-details">
+            <div class="tax-title">${q.name} Estimated Tax Payment</div>
+            <div class="tax-date">${q.due}, ${year}<br>${q.name} quarterly estimated tax payment due</div>
+          </div>
+          <span class="badge payment">payment</span>
+        </div>
+      `;
+
+      calendarContainer.appendChild(section);
+    });
+  </script>
+</body>
+</html>

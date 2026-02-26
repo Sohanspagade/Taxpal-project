@@ -105,57 +105,93 @@
     <p>Income & Expenses summary here...</p>
     <button class="open-income-modal">Add Income</button>
   </div>
-  <div class="modal-backdrop" id="incomeModalBackdrop">
-    <div class="income-modal">
-      <h3>Record New Income</h3>
-      <form>
-        <div class="input-row">
-          <label for="income-description">Description</label>
-          <input type="text" id="income-description" name="income-description" placeholder="e.g. Web Design Project">
-        </div>
-        <div class="input-row">
-          <label for="income-amount">Amount</label>
-          <input type="number" id="income-amount" name="income-amount" placeholder="$0.00">
-        </div>
-        <div class="input-row">
-          <label for="income-category">Category</label>
-          <select id="income-category" name="income-category">
-            <option value="">Select a category</option>
-            <option value="salary">Salary</option>
-            <option value="business">Business</option>
-            <option value="freelance">Freelance</option>
-          </select>
-        </div>
-        <div class="input-row">
-          <label for="income-date">Date</label>
-          <input type="date" id="income-date" name="income-date">
-        </div>
-        <div class="input-row">
-          <label for="income-notes">Notes (Optional)</label>
-          <textarea id="income-notes" name="income-notes" placeholder="Add any additional details..."></textarea>
-        </div>
-        <div class="modal-btns">
+ 
+        <div class="modal-backdrop" id="incomeModal">
+  <div class="income-modal">
+    <span class="income-close" style="float:right;cursor:pointer;">&times;</span>
+    <h3>Record New Income</h3>
+    <form id="incomeForm">
+      <div class="input-row">
+        <label for="income-desc">Description</label>
+        <input type="text" id="income-desc" name="description" placeholder="e.g. Web Design Project" required>
+      </div>
 
-          <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
-          <button type="submit" class="save-btn">Save</button>
-        </div>
-      </form>
-    </div>
+      <div class="input-row">
+        <label for="income-amount">Amount</label>
+        <input type="number" id="income-amount" name="amount" placeholder="$0.00" required>
+      </div>
+
+      <div class="input-row">
+        <label for="income-cat">Category</label>
+        <select id="income-cat" name="category">
+          <option value="">Select a category</option>
+          <option value="salary">Salary</option>
+          <option value="business">Business</option>
+          <option value="freelance">Freelance</option>
+        </select>
+      </div>
+
+      <div class="input-row">
+        <label for="income-date">Date</label>
+        <input type="date" id="income-date" name="date">
+      </div>
+
+      <div class="input-row">
+        <label for="income-notes">Notes (Optional)</label>
+        <textarea id="income-notes" name="notes" placeholder="Add any additional details..."></textarea>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="cancel-btn income-close">Cancel</button>
+        <button type="submit" class="save-btn">Save</button>
+      </div>
+    </form>
   </div>
-  <script>
-    const openBtn = document.querySelector('.open-income-modal');
-    const modalBackdrop = document.getElementById('incomeModalBackdrop');
-    function openModal() {
-      modalBackdrop.classList.add('active');
-    }
-    function closeModal() {
-      modalBackdrop.classList.remove('active');
-    }
-    openBtn.addEventListener('click', openModal);
-    // Hide modal when clicking on backdrop
-    modalBackdrop.addEventListener('click', function(e) {
-      if (e.target === modalBackdrop) closeModal();
-    });
-  </script>
+</div>
 </body>
+ <script>
+incomeForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const description = document.getElementById('income-desc').value.trim();
+  const amountValue = document.getElementById('income-amount').value;
+  const amount = parseFloat(amountValue);
+  const category = document.getElementById('income-cat').value;
+  const date = document.getElementById('income-date').value;
+
+  // ✅ Validation before sending
+  if (!description || isNaN(amount) || amount <= 0) {
+    alert("⚠️ Description and amount required");
+    return;
+  }
+
+  const newIncome = { description, amount, category, date };
+  console.log("📤 Sending income:", newIncome);
+
+  try {
+    const res = await fetch("http://localhost:5000/api/income", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newIncome),
+    });
+
+    const data = await res.json();
+    console.log("💬 Server Response:", data);
+
+    if (res.ok) {
+      alert("✅ Income added successfully!");
+      incomeForm.reset();
+      incomeModal.style.display = 'none';
+      fetchTransactions(); // reload data on page
+    } else {
+      alert(`⚠️ ${data.message || "Failed to add income"}`);
+    }
+  } catch (err) {
+    console.error("❌ Network/Server error:", err);
+    alert("⚠️ Could not connect to server");
+  }
+});
+
+
+</script>
 </html>
